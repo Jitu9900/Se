@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SelectionWay — Course Library</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+:root{--bg:#0e1117;--surface:#161b27;--card:#1c2235;--border:#252d42;--accent:#4f8ef7;--accent2:#ff6b6b;--green:#43e97b;--yellow:#ffd166;--text:#eef0f8;--muted:#6b7494;--r:14px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+.topbar{background:rgba(14,17,23,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 18px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-shrink:0;}
+.tl{display:flex;align-items:center;gap:10px;}
+.back{width:36px;height:36px;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:var(--text);transition:background .15s;}
+.back:hover{background:var(--card);}
+.logo-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4f8ef7,#a855f7);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.logo-tx{font-size:1.1rem;font-weight:800;letter-spacing:-.3px;}
+.logo-tx span{color:var(--accent);}
+.live-pill{background:rgba(67,233,123,.1);border:1px solid rgba(67,233,123,.3);border-radius:20px;padding:4px 12px;font-size:.72rem;font-weight:600;color:var(--green);display:flex;align-items:center;gap:5px;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.scroll-body{flex:1;overflow-y:auto;padding-bottom:30px;}
+
+/* HOME */
+.hero-banner{margin:16px;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(135deg,#1a1060,#0d2060 50%,#061830);padding:28px 22px 24px;min-height:160px;}
+.hero-banner::before{content:'';position:absolute;top:-40px;right:-30px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(79,142,247,.25),transparent 70%);}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:20px;padding:3px 12px;font-size:.7rem;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:10px;}
+.hero-title{font-size:1.6rem;font-weight:800;line-height:1.15;margin-bottom:6px;}
+.hero-title span{color:var(--yellow);}
+.hero-sub{font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:20px;line-height:1.5;}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:11px 22px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 6px 24px rgba(79,142,247,.4);transition:all .2s;}
+.hero-cta:hover{transform:translateY(-2px);}
+.sec-lbl{padding:18px 18px 10px;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.stats-row{display:flex;gap:12px;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none;}
+.stats-row::-webkit-scrollbar{display:none;}
+.stat-chip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;min-width:80px;text-align:center;}
+.snum{font-size:1.1rem;font-weight:800;color:var(--accent);}
+.slbl{font-size:.65rem;color:var(--muted);font-weight:600;}
+
+/* BATCHES */
+.btabs{display:flex;border-bottom:1px solid var(--border);padding:0 16px;background:var(--bg);position:sticky;top:62px;z-index:90;}
+.tabbtn{flex:1;padding:13px 8px;font-size:.82rem;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Poppins',sans-serif;border-bottom:2px solid transparent;transition:all .2s;text-align:center;}
+.tabbtn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.batch-list{padding:12px 16px;display:flex;flex-direction:column;gap:12px;}
+.batch-card{border-radius:var(--r);overflow:hidden;cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.batch-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.batch-card:active{transform:scale(.98);}
+.batch-thumb{width:100%;height:120px;display:flex;align-items:flex-end;position:relative;overflow:hidden;padding:12px;}
+.thumb-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.thumb-ov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1),rgba(0,0,0,.7));}
+.batch-title-ov{position:relative;z-index:2;font-size:1rem;font-weight:800;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,.8);}
+.batch-body{background:var(--card);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;}
+.batch-meta{font-size:.76rem;color:var(--muted);}
+.batch-arr{width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+
+/* LOADER */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px;}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-wrap p{color:var(--muted);font-size:.85rem;}
+
+/* CONTENT */
+.course-hero{padding:16px;background:linear-gradient(135deg,#0f1729,#1a1060);border-bottom:1px solid var(--border);}
+.course-hero-name{font-size:1.1rem;font-weight:800;margin-bottom:6px;line-height:1.3;}
+.course-hero-stats{display:flex;gap:16px;flex-wrap:wrap;}
+.cstat{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.cstat strong{color:var(--text);}
+.topic-row{border-bottom:1px solid var(--border);}
+.topic-head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;transition:background .15s;}
+.topic-head:hover{background:rgba(255,255,255,.03);}
+.topic-folder{font-size:1.2rem;}
+.topic-name{flex:1;font-size:.88rem;font-weight:700;}
+.topic-count{font-size:.7rem;font-weight:700;background:rgba(79,142,247,.15);color:var(--accent);border-radius:20px;padding:2px 9px;}
+.topic-chev{color:var(--muted);font-size:.75rem;transition:transform .2s;}
+.topic-row.open .topic-chev{transform:rotate(90deg);}
+.class-list-inner{display:none;background:rgba(0,0,0,.2);}
+.topic-row.open .class-list-inner{display:block;}
+.class-row{display:flex;align-items:center;gap:10px;padding:11px 16px 11px 32px;border-top:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .15s;}
+.class-row:hover{background:rgba(79,142,247,.07);}
+.class-row.playing{background:rgba(79,142,247,.12);border-left:3px solid var(--accent);padding-left:29px;}
+.class-num{font-size:.7rem;color:var(--muted);font-weight:700;min-width:22px;}
+.class-ic{font-size:1rem;}
+.class-nm{flex:1;font-size:.82rem;font-weight:500;line-height:1.3;}
+.cbadge{font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:5px;flex-shrink:0;}
+.bvid{background:rgba(79,142,247,.2);color:var(--accent);}
+.bpdf{background:rgba(255,107,107,.2);color:var(--accent2);}
+
+/* PLAYER */
+#screen-player{background:#000;}
+#screen-player .scroll-body{background:var(--bg);}
+.player-tb{background:#000;border-bottom:1px solid #111;}
+.vid-wrap{background:#000;width:100%;}
+.vid-wrap video{width:100%;display:block;max-height:56vw;background:#000;}
+.vid-err{background:#060810;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:12px;min-height:200px;text-align:center;}
+.vid-err .ei{font-size:2.5rem;}
+.vid-err p{color:var(--muted);font-size:.82rem;line-height:1.5;}
+.pdf-frame{width:100%;height:calc(100vh - 120px);min-height:400px;background:#fff;}
+.pdf-frame iframe{width:100%;height:100%;border:none;display:block;}
+.player-info{padding:14px 16px;}
+.player-title{font-size:1rem;font-weight:700;margin-bottom:4px;line-height:1.3;}
+.player-meta{font-size:.75rem;color:var(--muted);margin-bottom:14px;}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.abtn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;border:none;transition:all .18s;text-decoration:none;}
+.abtn-vid{background:var(--accent);color:#fff;}
+.abtn-vid:hover{background:#3a7de8;}
+.abtn-pdf-dl{background:rgba(255,107,107,.15);color:var(--accent2);border:1px solid rgba(255,107,107,.3);}
+.abtn-pdf-dl:hover{background:rgba(255,107,107,.25);}
+.abtn-pdf-view{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.abtn-pdf-view:hover{background:var(--card);}
+.pdf-list-title{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.pdf-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;}
+.pdf-nm{flex:1;font-size:.8rem;font-weight:500;}
+.pdf-btns{display:flex;gap:6px;}
+.nav-row{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);}
+.nbtn{flex:1;padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .15s;}
+.nbtn:hover{background:var(--card);}
+.nbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.nbtn:disabled{opacity:.3;cursor:not-allowed;}
+.err-box{margin:20px 16px;padding:16px;background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.2);border-radius:12px;color:var(--accent2);font-size:.85rem;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: HOME -->
+<div id="s-home" class="screen active">
+  <div class="topbar">
+    <div class="tl">
+      <div class="logo-ic">🎓</div>
+      <div class="logo-tx">Selection<span>Way</span></div>
+    </div>
+    <div class="live-pill"><div class="ldot"></div>Live</div>
+  </div>
+  <div class="scroll-body">
+    <div class="hero-banner">
+      <div class="hero-tag">⚡ India's Best Platform</div>
+      <div class="hero-title">Learn Smart,<br><span>Clear Fast.</span></div>
+      <div class="hero-sub">HD video lectures, PDF notes,<br>topic-wise organized — all in one place.</div>
+      <button class="hero-cta" onclick="goBatches()">📚 All Batches &rarr;</button>
+    </div>
+    <div class="sec-lbl">Quick Stats</div>
+    <div class="stats-row" id="statsRow">
+      <div class="stat-chip"><div class="snum">—</div><div class="slbl">Batches</div></div>
+      <div class="stat-chip"><div class="snum">HD</div><div class="slbl">Video</div></div>
+      <div class="stat-chip"><div class="snum">PDF</div><div class="slbl">Notes</div></div>
+      <div class="stat-chip"><div class="snum">720p</div><div class="slbl">Quality</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: BATCHES -->
+<div id="s-batches" class="screen">
+  <div class="topbar">
+    <div class="tl">
+      <div class="back" onclick="goHome()">←</div>
+      <div class="logo-tx">All <span>Batches</span></div>
+    </div>
+    <div class="live-pill"><div class="ldot"></div>Live</div>
+  </div>
+  <div class="btabs">
+    <button class="tabbtn">🏠 My Batches</button>
+    <button class="tabbtn active">🎓 All Batches</button>
+  </div>
+  <div class="scroll-body">
+    <div class="batch-list" id="batchList">
+      <div class="loader-wrap"><div class="spinner"></div><p>Loading batches…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: COURSE CONTENT -->
+<div id="s-content" class="screen">
+  <div class="topbar">
+    <div class="tl">
+      <div class="back" onclick="goBatches()">←</div>
+      <div class="logo-tx" id="contentTitle" style="font-size:.9rem;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">Course</div>
+    </div>
+    <div class="live-pill"><div class="ldot"></div>Live</div>
+  </div>
+  <div class="scroll-body">
+    <div id="courseBody">
+      <div class="loader-wrap"><div class="spinner"></div><p>Loading content…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: PLAYER -->
+<div id="s-player" class="screen">
+  <div class="topbar player-tb">
+    <div class="tl">
+      <div class="back" onclick="goContent()" style="background:#111;border-color:#222;">←</div>
+      <div class="logo-ic">🎓</div>
+      <div class="logo-tx">Selection<span>Way</span></div>
+    </div>
+    <div class="live-pill"><div class="ldot"></div>Live</div>
+  </div>
+  <div class="scroll-body" id="playerBody"></div>
+</div>
+
+<script>
+const API='https://backend.multistreaming.site', UID='3902943';
+const THUMBS=['🚀','💡','🔥','⚡','🌟','🎯','🧠','📘','🎨','🛠️','💻','🏆','📐','🔬','📊','🎭','🌍','✏️'];
+const GRADS=[['#1a0533','#6d28d9'],['#03172a','#0369a1'],['#1a0a0a','#dc2626'],['#0a1a0a','#16a34a'],['#1a1200','#d97706'],['#0d0a1a','#7c3aed'],['#001a14','#059669'],['#1a0d00','#ea580c'],['#000d1a','#2563eb'],['#1a001a','#9333ea'],['#001212','#0891b2'],['#120800','#b45309']];
+
+let courses=[], cache={}, curCourse=null, flatCls=[], curIdx=-1;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){show('s-home');}
+function goBatches(){show('s-batches');if(!courses.length)loadBatches();}
+function goContent(){show('s-content');}
+
+async function loadBatches(){
+  document.getElementById('batchList').innerHTML='<div class="loader-wrap"><div class="spinner"></div><p>Loading batches…</p></div>';
+  try{
+    const r=await fetch(`${API}/api/courses/active?userId=${UID}`);
+    const j=await r.json();
+    courses=j.data||[];
+    renderBatches();
+    document.getElementById('statsRow').innerHTML=`
+      <div class="stat-chip"><div class="snum">${courses.length}</div><div class="slbl">Batches</div></div>
+      <div class="stat-chip"><div class="snum">HD</div><div class="slbl">Video</div></div>
+      <div class="stat-chip"><div class="snum">PDF</div><div class="slbl">Notes</div></div>
+      <div class="stat-chip"><div class="snum">720p</div><div class="slbl">Quality</div></div>`;
+  }catch(e){
+    document.getElementById('batchList').innerHTML='<div class="err-box">⚠️ Failed to load. Check internet and try again.</div>';
+  }
+}
+
+function renderBatches(){
+  const html=courses.map((c,i)=>{
+    const ic=THUMBS[i%THUMBS.length],[c1,c2]=GRADS[i%GRADS.length];
+    return `<div class="batch-card" onclick="openCourse('${c.id}',${i})">
+      <div class="batch-thumb">
+        <div class="thumb-bg" style="background:linear-gradient(135deg,${c1},${c2});">${ic}</div>
+        <div class="thumb-ov"></div>
+        <div class="batch-title-ov">${c.title}</div>
+      </div>
+      <div class="batch-body">
+        <div class="batch-meta">🎬 HD Video &nbsp;·&nbsp; 📄 PDF Notes</div>
+        <div class="batch-arr">›</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('batchList').innerHTML=html||'<div class="err-box">No batches found.</div>';
+}
+
+async function openCourse(id,idx){
+  curCourse=courses.find(c=>c.id===id);
+  flatCls=[];
+  document.getElementById('contentTitle').textContent=curCourse?.title||'Course';
+  document.getElementById('courseBody').innerHTML='<div class="loader-wrap"><div class="spinner"></div><p>Loading content…</p></div>';
+  show('s-content');
+  try{
+    if(!cache[id]){
+      const r=await fetch(`${API}/api/courses/${id}/classes?populate=full&userId=${UID}`);
+      cache[id]=(await r.json()).data;
+    }
+    renderContent(cache[id],idx);
+  }catch(e){
+    document.getElementById('courseBody').innerHTML='<div class="err-box">⚠️ Failed to load content.</div>';
+  }
+}
+
+function renderContent(data,cIdx){
+  const [c1,c2]=GRADS[cIdx%GRADS.length];
+  const topics=data.classes||[];
+  flatCls=[];
+  let totalC=0;
+
+  topics.forEach(t=>t.classes.forEach(cls=>{
+    let vid=null;
+    for(const r of(cls.mp4Recordings||[])){if(r.quality==='720p'){vid=r.url;break;}}
+    if(!vid&&cls.class_link)vid=cls.class_link;
+    flatCls.push({id:cls.id||Math.random().toString(36),title:cls.title||'Untitled',videoUrl:vid,pdfs:cls.pdfs||cls.pdf_links||[],topicName:t.topicName||'General',courseName:curCourse?.title||''});
+    totalC++;
+  }));
+
+  let fi=0;
+  const topicsHtml=topics.map((t,ti)=>{
+    const tid=`tp${ti}`;
+    const clsHtml=t.classes.map((cls,ci)=>{
+      const fIdx=fi++;
+      let vid=null;
+      for(const r of(cls.mp4Recordings||[])){if(r.quality==='720p'){vid=r.url;break;}}
+      if(!vid&&cls.class_link)vid=cls.class_link;
+      const pdfs=cls.pdfs||cls.pdf_links||[];
+      return `<div class="class-row" id="cr${fIdx}" onclick="openPlayer(${fIdx})">
+        <span class="class-num">${ci+1}</span>
+        <span class="class-ic">${vid?'🎬':'📄'}</span>
+        <span class="class-nm">${cls.title||'Untitled'}</span>
+        ${vid?'<span class="cbadge bvid">VID</span>':''}
+        ${pdfs.length?'<span class="cbadge bpdf">PDF</span>':''}
+      </div>`;
+    }).join('');
+    return `<div class="topic-row" id="${tid}">
+      <div class="topic-head" onclick="toggleTopic('${tid}')">
+        <span class="topic-folder">📁</span>
+        <span class="topic-name">${t.topicName||'General'}</span>
+        <span class="topic-count">${t.classes.length}</span>
+        <span class="topic-chev">▶</span>
+      </div>
+      <div class="class-list-inner">${clsHtml}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('courseBody').innerHTML=`
+    <div class="course-hero" style="background:linear-gradient(135deg,${c1}cc,${c2}33);">
+      <div class="course-hero-name">${curCourse?.title||''}</div>
+      <div class="course-hero-stats">
+        <div class="cstat">📁 <strong>${topics.length}</strong> Topics</div>
+        <div class="cstat">🎬 <strong>${totalC}</strong> Lectures</div>
+        <div class="cstat">📄 PDF Notes</div>
+      </div>
+    </div>
+    <div id="topicsWrap">${topicsHtml}</div>`;
+
+  // open first topic
+  const first=document.getElementById('tp0');
+  if(first){first.classList.add('open');first.querySelector('.class-list-inner').style.display='block';}
+}
+
+function toggleTopic(id){
+  const row=document.getElementById(id);
+  const inner=row.querySelector('.class-list-inner');
+  const open=row.classList.contains('open');
+  row.classList.toggle('open',!open);
+  inner.style.display=open?'none':'block';
+}
+
+function openPlayer(idx){
+  curIdx=idx;
+  const cls=flatCls[idx];
+  document.querySelectorAll('.class-row').forEach(r=>r.classList.remove('playing'));
+  const cr=document.getElementById('cr'+idx);
+  if(cr){cr.classList.add('playing');cr.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  renderPlayer(cls,idx);
+  show('s-player');
+}
+
+function renderPlayer(cls,idx){
+  const hasVid=!!cls.videoUrl;
+  const pdfs=Array.isArray(cls.pdfs)?cls.pdfs:[];
+
+  let mediaHtml='';
+  if(hasVid){
+    mediaHtml=`<div class="vid-wrap">
+      <video id="vid" controls autoplay playsinline preload="auto"
+        style="width:100%;display:block;max-height:56vw;background:#000;">
+        <source src="${cls.videoUrl}" type="video/mp4">
+        <source src="${cls.videoUrl}">
+      </video>
+    </div>`;
+  } else if(pdfs.length){
+    const pu=pdfs[0]?.url||pdfs[0]?.link||pdfs[0];
+    mediaHtml=`<div class="pdf-frame"><iframe src="${pu}#toolbar=1"></iframe></div>`;
+  } else {
+    mediaHtml=`<div class="vid-wrap"><div class="vid-err"><div class="ei">📭</div><p>No media available for this lecture.</p></div></div>`;
+  }
+
+  // action buttons
+  let acts='';
+  if(hasVid){
+    acts+=`<a class="abtn abtn-vid" href="${cls.videoUrl}" download="${cls.title}.mp4" target="_blank">⬇ Download Video</a>`;
+  }
+  if(pdfs.length===1){
+    const pu=pdfs[0]?.url||pdfs[0]?.link||pdfs[0];
+    const pn=pdfs[0]?.title||pdfs[0]?.name||'Notes';
+    acts+=`<a class="abtn abtn-pdf-view" href="${pu}" target="_blank">👁 View PDF</a>`;
+    acts+=`<a class="abtn abtn-pdf-dl" href="${pu}" download="${pn}.pdf" target="_blank">⬇ Download PDF</a>`;
+  }
+
+  // multi-pdf list
+  let pdfListHtml='';
+  if(pdfs.length>1){
+    const items=pdfs.map((p,pi)=>{
+      const pu=p?.url||p?.link||p;
+      const pn=p?.title||p?.name||`Notes ${pi+1}`;
+      return `<div class="pdf-item">
+        <span>📄</span>
+        <span class="pdf-nm">${pn}</span>
+        <div class="pdf-btns">
+          <a class="abtn abtn-pdf-view" href="${pu}" target="_blank" style="padding:7px 10px;font-size:.75rem;">👁</a>
+          <a class="abtn abtn-pdf-dl" href="${pu}" download="${pn}.pdf" target="_blank" style="padding:7px 10px;font-size:.75rem;">⬇</a>
+        </div>
+      </div>`;
+    }).join('');
+    pdfListHtml=`<div><div class="pdf-list-title">📎 PDF Notes</div>${items}</div>`;
+  }
+
+  document.getElementById('playerBody').innerHTML=`
+    ${mediaHtml}
+    <div class="player-info">
+      <div class="player-title">${cls.title}</div>
+      <div class="player-meta">${cls.topicName} · ${cls.courseName}</div>
+      <div class="action-row">${acts}</div>
+      ${pdfListHtml}
+    </div>
+    <div class="nav-row">
+      <button class="nbtn" onclick="openPlayer(${idx-1})" ${idx===0?'disabled':''}>⬅ Prev</button>
+      <button class="nbtn primary" onclick="openPlayer(${idx+1})" ${idx===flatCls.length-1?'disabled':''}>Next ➡</button>
+    </div>`;
+}
+
+// Pre-load on start
+loadBatches();
+</script>
+</body>
+</html>
